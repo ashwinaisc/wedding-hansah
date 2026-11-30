@@ -23,7 +23,7 @@
 .ribbon-seal:focus-visible{outline:3px solid #fffaf1;outline-offset:5px}
 .ribbon-seal span{font:italic 29px var(--serif)}
 .ribbon-seal span i{font-size:18px}
-.ribbon-seal small{font:500 9px var(--sans);letter-spacing:2px}
+.seal-caption{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:#9d651e;font:500 8.5px var(--sans);letter-spacing:1px}
 .card-cover.untying .ribbon-left{animation:ribbon-left-open .48s cubic-bezier(.7,0,.25,1) forwards}
 .card-cover.untying .ribbon-right{animation:ribbon-right-open .48s cubic-bezier(.7,0,.25,1) forwards}
 .card-cover.untying .ribbon-seal{animation:seal-release .38s ease forwards}
