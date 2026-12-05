@@ -104,6 +104,20 @@ function getValidInternationalMobile() {
 }
 phoneInput.addEventListener('input', getValidInternationalMobile);
 countryCodeInput.addEventListener('change', getValidInternationalMobile);
+const attendanceInput = rsvpForm.elements.attending;
+const eventCounts = {
+  wedding: rsvpForm.elements.weddingGuests,
+  reception: rsvpForm.elements.receptionGuests,
+};
+function updateEventCounts() {
+  for (const [eventName, input] of Object.entries(eventCounts)) {
+    const attending = attendanceInput.value === eventName || attendanceInput.value === 'both';
+    input.disabled = !attending;
+    input.closest('.form-field').hidden = !attending;
+  }
+}
+attendanceInput.addEventListener('change', updateEventCounts);
+updateEventCounts();
 rsvpForm.addEventListener('submit', async event => {
   event.preventDefault();
   const validatedPhone = getValidInternationalMobile();
@@ -112,7 +126,10 @@ rsvpForm.addEventListener('submit', async event => {
     return;
   }
   const name = rsvpForm.elements.name.value.trim();
-  const count = rsvpForm.elements.count.value;
+  const attending = attendanceInput.value;
+  const weddingGuests = eventCounts.wedding.disabled ? 0 : eventCounts.wedding.valueAsNumber;
+  const receptionGuests = eventCounts.reception.disabled ? 0 : eventCounts.reception.valueAsNumber;
+  const count = Math.max(weddingGuests, receptionGuests);
   const phone = validatedPhone;
   const status = document.getElementById('rsvp-status');
   const submitButton = rsvpForm.querySelector('button');
@@ -126,9 +143,9 @@ rsvpForm.addEventListener('submit', async event => {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ name, phone, count, version: 'Hansah invitation' }),
+      body: JSON.stringify({ name, phone, count, attending, weddingGuests, receptionGuests, version: 'Hansah invitation' }),
     });
-    status.textContent = `Thank you, ${name}. Your RSVP for ${count} ${count === '1' ? 'guest' : 'guests'} has been received.`;
+    status.textContent = `Thank you, ${name}. Your RSVP has been received.`;
     submitButton.textContent = 'RSVP received';
   } catch (error) {
     status.textContent = 'We could not save your RSVP. Please check your connection and try again.';
